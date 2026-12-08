@@ -1,0 +1,7 @@
+{
+  "old": "examples/broken-v2-checkout/openapi_v1.json",
+  "new": "examples/broken-v2-checkout/openapi_v2_breaking.json",
+  "clients": "examples/broken-v2-checkout/clients",
+  "fail_on_breaking": false,
+  "format": "terminal"
+}

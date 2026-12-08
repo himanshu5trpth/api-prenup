@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-prenup"
+version = "0.1.0"
+description = "Cynical divorce lawyer for OpenAPI contracts: catch breaking changes, locate affected client call sites, generate additive repairs, and verify old-client fixtures."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["openapi", "contract-testing", "breaking-changes", "api-compatibility", "static-analysis", "ai-agent-skill"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/api-prenup"
+Repository = "https://github.com/himanshu5trpth/api-prenup"
+Issues = "https://github.com/himanshu5trpth/api-prenup/issues"
+
+[project.scripts]
+prenup = "prenup:main"
+
+[tool.setuptools]
+package-dir = { "" = "api-prenup/scripts" }
+py-modules = ["prenup"]
+packages = ["engine"]

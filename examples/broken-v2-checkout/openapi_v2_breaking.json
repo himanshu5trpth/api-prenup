@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Checkout Service",
+    "version": "2.0.0-breaking"
+  },
+  "paths": {
+    "/v1/checkout": {
+      "post": {
+        "operationId": "createCheckoutV2",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequestV2"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponseV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders/{order_id}": {
+      "get": {
+        "operationId": "getOrderV2",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ord_1001"
+            }
+          },
+          {
+            "name": "include_items",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CheckoutRequestV2": {
+        "type": "object",
+        "required": ["cart_id", "amount_cents", "currency", "idempotency_key"],
+        "properties": {
+          "cart_id": {
+            "type": "string",
+            "example": "cart_99"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "example": 4900
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["USD", "EUR"],
+            "example": "USD"
+          },
+          "coupon_code": {
+            "type": "string",
+            "example": "SAVE10"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckoutResponseV2": {
+        "type": "object",
+        "required": ["order_id", "status", "invoice_link"],
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["confirmed", "pending"]
+          },
+          "invoice_link": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderResponseV2": {
+        "type": "object",
+        "required": ["order_id", "total_amount", "currency"],
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "total_amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

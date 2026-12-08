@@ -1,0 +1,113 @@
+$ prenup --version
+API Prenup (prenup) 0.1.0
+
+$ prenup doctor
+API Prenup (prenup) doctor:
+  tool: API Prenup
+  alias: prenup
+  version: 0.1.0
+  python: 3.11.18
+  platform: Windows-10-10.0.26300-SP0
+  yaml_parser: built-in pure-Python YAML subset (zero deps)
+  optional_pyyaml: not installed
+  optional_oasdiff: not installed
+  git_available: True
+  loopback_socket: ready
+  demo_suite: C:\Users\himan\PycharmProjects\Here I make my Skills\api-prenup\api-prenup\examples\broken-v2-checkout
+
+$ prenup diff --old openapi_v1.json --new openapi_v2_breaking.json --clients ./clients
+=== API Prenup (prenup) v0.1.0 :: DIFF ===
+Tagline  : Make promises your API can actually keep.
+Status   : [FAIL] Breach of Contract Detected
+Counsel  : "Breach of contract! You quietly rewrote the terms and left your clients outside with packed boxes."
+Baseline : C:\Users\himan\PycharmProjects\Here I make my Skills\api-prenup\api-prenup\examples\broken-v2-checkout\openapi_v1.json
+Candidate: C:\Users\himan\PycharmProjects\Here I make my Skills\api-prenup\api-prenup\examples\broken-v2-checkout\openapi_v2_breaking.json
+Clients  : C:\Users\himan\PycharmProjects\Here I make my Skills\api-prenup\api-prenup\examples\broken-v2-checkout\clients
+Counts   : breaking=5 | conditional=0 | additive=2 | static_clients=4 | dynamic_clients=2 | repairs=0 | verified=0/0
+Checks   : contract_diff=FAIL, client_impact=FAIL, reconciler_patch=NOT_RUN, fixture_verify=NOT_RUN
+
+Contract Findings:
+  - [CONFIRMED_BREAKING / HIGH] PRN-001 POST /v1/checkout (requestBody.currency): Request enum value(s) removed at requestBody.currency: ['GBP']
+  - [CONFIRMED_BREAKING / HIGH] PRN-002 POST /v1/checkout (requestBody.idempotency_key): New required request field 'idempotency_key' added to requestBody
+  - [CONFIRMED_BREAKING / HIGH] PRN-003 POST /v1/checkout (responses.200.receipt_url): Response field 'receipt_url' removed from responses.200
+  - [ADDITIVE_SAFE / INFO] PRN-004 POST /v1/checkout (responses.200.invoice_link): New additive response field 'invoice_link' added
+  - [CONFIRMED_BREAKING / HIGH] PRN-005 GET /v1/orders/{order_id} (parameters.query.include_items): Optional query parameter 'include_items' became required
+  - [CONFIRMED_BREAKING / HIGH] PRN-006 GET /v1/orders/{order_id} (responses.200.total_cents): Response field 'total_cents' removed from responses.200
+  - [ADDITIVE_SAFE / INFO] PRN-007 GET /v1/orders/{order_id} (responses.200.total_amount): New additive response field 'total_amount' added
+
+Client Call-Site Receipts:
+  - [CONFIRMED_STATIC] billing_client.py:10 (python/requests) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+  - [CONFIRMED_STATIC] billing_client.py:20 (python/httpx) -> GET /v1/orders/{order_id} | findings=PRN-005, PRN-006
+  - [SUSPECTED_DYNAMIC] billing_client.py:26 (python/requests) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+  - [CONFIRMED_STATIC] web_checkout.ts:7 (typescript/fetch) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+  - [CONFIRMED_STATIC] web_checkout.ts:21 (typescript/axios) -> GET /v1/orders/{order_id} | findings=PRN-005, PRN-006
+  - [SUSPECTED_DYNAMIC] web_checkout.ts:26 (typescript/fetch) -> POST {targetPath} | findings=PRN-001, PRN-002, PRN-003
+
+Notes:
+  * Compared 2 baseline path(s) vs 2 candidate path(s).
+
+$ prenup demo --verbose
+=== API Prenup (prenup) v0.1.0 :: DEMO ===
+Tagline  : Make promises your API can actually keep.
+Status   : [FAIL] Breach of Contract Detected
+Counsel  : "Breach of contract! You quietly rewrote the terms and left your clients outside with packed boxes."
+Baseline : examples/broken-v2-checkout/openapi_v1.json
+Candidate: examples/broken-v2-checkout/openapi_v2_breaking.json
+Clients  : examples/broken-v2-checkout/clients
+Counts   : breaking=5 | conditional=0 | additive=2 | static_clients=4 | dynamic_clients=2 | repairs=5 | verified=2/2
+Checks   : contract_diff=FAIL, client_impact=FAIL, reconciler_patch=PASS, fixture_verify=PASS
+
+Contract Findings:
+  - [CONFIRMED_BREAKING / HIGH] PRN-001 POST /v1/checkout (requestBody.currency): Request enum value(s) removed at requestBody.currency: ['GBP']
+      Detail: Old clients sending removed enum values will receive 400/422 errors.
+      Prenup Fix: Restore deprecated enum values ['GBP'] and map them server-side.
+  - [CONFIRMED_BREAKING / HIGH] PRN-002 POST /v1/checkout (requestBody.idempotency_key): New required request field 'idempotency_key' added to requestBody
+      Detail: Old clients do not send this field and will get HTTP 400/422.
+      Prenup Fix: Make 'idempotency_key' optional with a default value in v2.
+  - [CONFIRMED_BREAKING / HIGH] PRN-003 POST /v1/checkout (responses.200.receipt_url): Response field 'receipt_url' removed from responses.200
+      Detail: Existing clients reading this field from the response JSON will crash or read undefined.
+      Prenup Fix: Restore response field 'receipt_url' (backfilled or deprecated) for v1 clients.
+  - [ADDITIVE_SAFE / INFO] PRN-004 POST /v1/checkout (responses.200.invoice_link): New additive response field 'invoice_link' added
+      Detail: Additive response field; safe unless client forbids extra properties.
+  - [CONFIRMED_BREAKING / HIGH] PRN-005 GET /v1/orders/{order_id} (parameters.query.include_items): Optional query parameter 'include_items' became required
+      Detail: Existing clients that omit this parameter will now fail.
+      Prenup Fix: Restore required: false on 'include_items'.
+  - [CONFIRMED_BREAKING / HIGH] PRN-006 GET /v1/orders/{order_id} (responses.200.total_cents): Response field 'total_cents' removed from responses.200
+      Detail: Existing clients reading this field from the response JSON will crash or read undefined.
+      Prenup Fix: Restore response field 'total_cents' (backfilled or deprecated) for v1 clients.
+  - [ADDITIVE_SAFE / INFO] PRN-007 GET /v1/orders/{order_id} (responses.200.total_amount): New additive response field 'total_amount' added
+      Detail: Additive response field; safe unless client forbids extra properties.
+
+Client Call-Site Receipts:
+  - [CONFIRMED_STATIC] billing_client.py:10 (python/requests) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+      Code: resp = requests.post(
+  - [CONFIRMED_STATIC] billing_client.py:20 (python/httpx) -> GET /v1/orders/{order_id} | findings=PRN-005, PRN-006
+      Code: resp = httpx.get(f"{BASE_URL}/v1/orders/{order_id}", timeout=5)
+  - [SUSPECTED_DYNAMIC] billing_client.py:26 (python/requests) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+      Code: resp = requests.request("POST", f"{BASE_URL}/v1/{endpoint}", json=payload, timeout=5)
+  - [CONFIRMED_STATIC] web_checkout.ts:7 (typescript/fetch) -> POST /v1/checkout | findings=PRN-001, PRN-002, PRN-003
+      Code: const res = await fetch(`${API_BASE}/v1/checkout`, {
+  - [CONFIRMED_STATIC] web_checkout.ts:21 (typescript/axios) -> GET /v1/orders/{order_id} | findings=PRN-005, PRN-006
+      Code: const res = await axios.get(`${API_BASE}/v1/orders/${orderId}`);
+  - [SUSPECTED_DYNAMIC] web_checkout.ts:26 (typescript/fetch) -> POST {targetPath} | findings=PRN-001, PRN-002, PRN-003
+      Code: return fetch(targetPath, {
+
+Proposed Backward-Compatible Repairs:
+  - REP-001 [widen_request_schema] POST /v1/checkout: Widened requestBody.currency schema.
+  - REP-002 [optional_request_field_default] POST /v1/checkout: Removed 'idempotency_key' from required and added compatibility default.
+  - REP-003 [backfill_response_field] POST /v1/checkout: Restored 'receipt_url' in responses.200 properties & required.
+  - REP-004 [relax_parameter_default] GET /v1/orders/{order_id}: Set parameters.query.include_items.required=false with default.
+  - REP-005 [backfill_response_field] GET /v1/orders/{order_id}: Restored 'total_cents' in responses.200 properties & required.
+
+Old-Client Fixture Verifications:
+  - [PASS] FIX-001 POST /v1/checkout: HTTP 200 matched v1 contract
+  - [PASS] FIX-002 GET /v1/orders/{order_id}: HTTP 200 matched v1 contract
+
+Notes:
+  * Broken v2 server check caught 2/2 failing v1 fixture(s) before repair.
+  *   Broken pre-fix catch [FIX-001 POST /v1/checkout]: HTTP 422: Expected HTTP 200, got 422
+  *   Broken pre-fix catch [FIX-002 GET /v1/orders/{order_id}]: HTTP 400: Expected HTTP 200, got 400
+  * Repaired v2 server passed 2/2 v1 fixture(s) with backward-compatible shims.
+
+$ prenup demo --format html --output assets/settlement-ledger.html
+Wrote report to settlement-ledger.html

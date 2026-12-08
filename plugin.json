@@ -1,0 +1,18 @@
+{
+  "name": "api-prenup",
+  "displayName": "API Prenup",
+  "version": "0.1.0",
+  "description": "Catch breaking OpenAPI 3.0/3.1 contract changes, trace Python and TypeScript/JavaScript client call sites, generate backward-compatible additive repairs, and verify old-client regression fixtures locally.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/api-prenup",
+  "repository": "https://github.com/himanshu5trpth/api-prenup",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /prenup demo to diff the broken v2 checkout API, inspect client call sites, and verify the repaired server",
+    "Compare two OpenAPI specs or a --git-base branch and fail on breaking contract changes",
+    "Scan Python and TypeScript client files to map API changes to exact file:line call sites"
+  ]
+}

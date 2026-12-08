@@ -1,0 +1,135 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Checkout Service",
+    "version": "2.0.1-repaired"
+  },
+  "paths": {
+    "/v1/checkout": {
+      "post": {
+        "operationId": "createCheckoutV2Repaired",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cart_id", "amount_cents", "currency"],
+                "properties": {
+                  "cart_id": {
+                    "type": "string",
+                    "example": "cart_99"
+                  },
+                  "amount_cents": {
+                    "type": "integer",
+                    "example": 4900
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": ["USD", "EUR", "GBP"],
+                    "example": "USD",
+                    "x-prenup-shim": "Widened request validation for v1 compatibility"
+                  },
+                  "coupon_code": {
+                    "type": "string",
+                    "example": "SAVE10"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "default": "compat-default",
+                    "x-prenup-shim": "Optional for v1 callers via default fallback"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["order_id", "status", "invoice_link", "receipt_url"],
+                  "properties": {
+                    "order_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["confirmed", "pending"]
+                    },
+                    "invoice_link": {
+                      "type": "string"
+                    },
+                    "receipt_url": {
+                      "type": "string",
+                      "deprecated": true,
+                      "x-prenup-shim": "Backfilled deprecated v1 response field"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders/{order_id}": {
+      "get": {
+        "operationId": "getOrderV2Repaired",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ord_1001"
+            }
+          },
+          {
+            "name": "include_items",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "x-prenup-shim": "Relaxed to optional with backward-compatible default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["order_id", "total_amount", "currency", "total_cents"],
+                  "properties": {
+                    "order_id": {
+                      "type": "string"
+                    },
+                    "total_amount": {
+                      "type": "string"
+                    },
+                    "total_cents": {
+                      "type": "integer",
+                      "deprecated": true,
+                      "x-prenup-shim": "Backfilled deprecated v1 response field"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

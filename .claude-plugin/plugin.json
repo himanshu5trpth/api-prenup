@@ -1,0 +1,19 @@
+{
+  "name": "api-prenup",
+  "version": "0.1.0",
+  "description": "Catch breaking OpenAPI 3.0/3.1 contract changes, trace Python and TypeScript/JavaScript client call sites, generate backward-compatible additive repairs, and verify old-client regression fixtures locally.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/api-prenup",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "openapi",
+    "contract-testing",
+    "breaking-changes",
+    "api-compatibility",
+    "static-analysis",
+    "prenup"
+  ]
+}
